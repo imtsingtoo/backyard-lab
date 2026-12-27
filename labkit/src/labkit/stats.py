@@ -5,7 +5,6 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from scipy.stats import norm, rankdata
-from sklearn.metrics import roc_auc_score
 
 
 @dataclass(frozen=True)
@@ -19,7 +18,13 @@ class Difference:
 
 
 def auroc(labels, scores) -> float:
-    return float(roc_auc_score(labels, scores))
+    """The chance that a positive unit ranks above a negative one, with ties counted as half."""
+    positive = np.asarray(labels) == 1
+    positives, negatives = int(positive.sum()), int((~positive).sum())
+    if not positives or not negatives:
+        raise ValueError("AUROC needs at least one positive and one negative unit")
+    ranks = rankdata(scores)[positive].sum()
+    return float((ranks - positives * (positives + 1) / 2) / (positives * negatives))
 
 
 def with_folds(predictions: pd.DataFrame) -> pd.DataFrame:

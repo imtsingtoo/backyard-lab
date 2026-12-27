@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+
 from labkit.splits import assign_folds
 from sourdough.data import make_starters
 from sourdough.features import model_inputs

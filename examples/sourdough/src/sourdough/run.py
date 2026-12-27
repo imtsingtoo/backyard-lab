@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 import pandas as pd
+
 from labkit.runs import current_commit, save_run
 from labkit.splits import read_split
-
 from sourdough.training import cross_validate
 
 

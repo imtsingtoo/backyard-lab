@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import numpy as np
-from labkit.splits import assign_folds
 
+from labkit.splits import assign_folds
 from sourdough.data import make_starters
 
 

@@ -4,6 +4,7 @@ import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.metrics import roc_auc_score
 
 from labkit import figures, runs, splits, stats
 
@@ -38,6 +39,14 @@ def test_folds_keep_units_whole():
     rows["fold"] = splits.assign_folds(rows, "unit", "label", folds=4, seed=0)
     assert rows.groupby("unit")["fold"].nunique().eq(1).all()
     assert set(rows["fold"]) == {0, 1, 2, 3}
+
+
+def test_auroc_agrees_with_scikit_learn_also_on_ties():
+    generator = np.random.default_rng(0)
+    labels, scores = generator.integers(0, 2, 300), generator.integers(0, 20, 300)
+    assert stats.auroc(labels, scores) == pytest.approx(roc_auc_score(labels, scores))
+    with pytest.raises(ValueError, match="at least one"):
+        stats.auroc([1, 1], [0.1, 0.2])
 
 
 def test_a_real_gain_is_found_and_no_gain_is_not():

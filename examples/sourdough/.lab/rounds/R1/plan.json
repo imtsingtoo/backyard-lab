@@ -1,0 +1,34 @@
+{
+  "question": "Does kitchen temperature help predict which starters double, beyond protein and hydration?",
+  "metric": "auroc",
+  "better": "higher",
+  "unit": "starter",
+  "split": "cv5-starter-v1",
+  "smallest_effect": 0.08,
+  "decision_rule": "In this order. Void if a split or input check fails. Kill if the upper limit of V1-V0 or V1-V2 is below 0.08. Keep if both lower limits are above 0 and both gains are positive in every seed. Otherwise cannot tell.",
+  "seeds": [1, 2, 3],
+  "budget": "3 runs, under a minute on a laptop",
+  "open_questions": [],
+  "variations": [
+    {
+      "name": "protein and hydration",
+      "change": "none, this is the baseline",
+      "hypothesis": "Better than chance. Wrong if the interval includes 0.5.",
+      "config": "configs/R1.V0.json"
+    },
+    {
+      "name": "+ temperature",
+      "compared_with": "V0",
+      "change": "the kitchen temperature is added",
+      "hypothesis": "Warm starters rise faster. Wrong if it is no better than V0 or V2.",
+      "config": "configs/R1.V1.json"
+    },
+    {
+      "name": "+ shuffled temperature",
+      "compared_with": "V1",
+      "change": "each starter gets another starter's temperature",
+      "hypothesis": "No better than V0. Wrong if it matches V1: then one more column helps, not temperature.",
+      "config": "configs/R1.V2.json"
+    }
+  ]
+}

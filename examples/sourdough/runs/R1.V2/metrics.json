@@ -1,0 +1,17 @@
+{
+  "run": "R1.V2",
+  "split": "cv5-starter-v1",
+  "metric": "auroc",
+  "unit": "starter",
+  "value": 0.5992362819523945,
+  "by_seed": {
+    "1": 0.5962011123289896,
+    "2": 0.583724678277108,
+    "3": 0.6177830552510859
+  },
+  "n_units": 400,
+  "units_sha256": "2cc6b0c2df27aa6d105660522b6445d215b520ebc63ac32c1ad38bf5f6a6f244",
+  "split_sha256": "ac0e26e19a21f3e5d91552c35dd9fe5eeaa73e11fa54a6eb992586ee6e5c45d2",
+  "commit": "71aa5ca3b4e1",
+  "config_sha256": "9c18fdf56ff8db6ad63821c2dace85bf6d809fe694e8f012ebeb4e8af01e566a"
+}

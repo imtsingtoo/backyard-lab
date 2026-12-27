@@ -13,6 +13,7 @@ description: What each agent hands in, and how to write a short report with the 
 | Isabella | `rounds/R1/plan.md` and `plan.json` | 700 words | approve, change or drop the round |
 | Baljeet | `rounds/R1/evaluation.md` | 600 words | know what the sample can and cannot show |
 | Ferb | `rounds/R1/design.md`, then code with tests | 900 words | start a variation from a config file |
+| Ferb, checked by Phineas | `rounds/R1/run.md` | 1 page | repeat every variation by copying commands |
 | Candace | `rounds/R1/premortem.md`, then `objections.md` | 900 words each | see how this could be wrong |
 | Phineas | `notebooks/R1.V1.ipynb` and `runs/R1.V1/metrics.json` | 5 sections | repeat the run |
 | Baljeet | `notebooks/R1_comparison.ipynb` | 5 sections | see which variation won, and by how much |
@@ -58,6 +59,16 @@ next experimenter should not see it.
     3. Result    the metric for each seed, loaded from metrics.json. No comparison
     4. What went wrong or looked odd    the worst errors, every deviation from the plan
     5. How to repeat it    command, commit, environment, time and hardware
+
+## How it was run (Ferb writes it, each Phineas follows it and corrects it)
+
+    # How <round> was run
+    1. Set up     commands for the environment and the data, from an empty folder
+    2. Run        a table: run, what differs in its config, the exact command. Then how to run all of them
+    3. Compare    the command that makes the comparison
+    4. Where and when    commit, machine, time, order, and every difference from the plan
+
+Only commands that somebody really ran. If a round was only rehearsed, say at the top that nothing was run.
 
 ## Comparison (Baljeet)
 

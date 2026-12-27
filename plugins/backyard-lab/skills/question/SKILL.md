@@ -24,6 +24,7 @@ repository and the knowledge base first, and ask only what is left, at most thre
 - **where runs happen**: this machine or a cluster, who submits the jobs, time and memory limits
 - what is already known: the current best number, where it comes from, whether anyone reproduced it
 - the smallest gain that would change what the PI does next
+- **commits**: which email the agents' commits carry
 
 Write the locked and private folders to `.lab/guard.json`:
 

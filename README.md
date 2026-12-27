@@ -11,7 +11,7 @@ question, approve the plan, and say what a result means.
 | **Phineas** | Experimenter. Runs one approved variation exactly as planned. Several copies work side by side. | run, run notebook |
 | **Candace** | Skeptic. Tries to bust the plan before it runs and the result after, and tests her objections. | premortem, objections |
 | **[Leon](https://github.com/imtsingtoo/agent-leon)** | Librarian. Recalls what you and the literature already know, and files what a round taught. | lessons, notes |
-| **Perry** | A script, not an agent. Stops agents from opening private data or a locked test set, and from approving in your name. | |
+| **Perry** | A script, not an agent. Stops agents from opening private data or a locked test set, editing your checkout, and approving in your name. | |
 
 ```mermaid
 flowchart TD
@@ -51,6 +51,17 @@ You hear from the team at three points: the plan, a question that changes the pl
 splits, the budget, opening the test set and what a result means are yours. The [full
 table](plugins/backyard-lab/skills/how-we-work/SKILL.md) says who decides what.
 
+**Your checkout stays yours:** each round runs in its own git worktree, on a branch such as `lab/R1`, while you
+work on your own analyses in the same repository. Perry refuses edits by the crew in your checkout, though he cannot see what a shell command
+writes.
+
+**Every round can be repeated by hand:** `run.md` holds the exact commands for each variation.
+[RUNNING.md](RUNNING.md) walks through it, from an empty folder to a merged result.
+
+**Commit history:** each commit names the agent who did the work, as its author ("Agent Ferb (Engineer)") and at the
+start of its title ("Ferb: Split by baker"). The email is yours, and you choose which one. Your own commits stay
+under your name.
+
 **Four outcomes, not two:** a rule fixed beforehand says void, kill, keep or cannot tell. Void comes
 first, because a broken control looks just like a failed idea.
 
@@ -86,7 +97,7 @@ page](examples/sourdough/.lab/rounds/R1/decision.md), then the
 | `ledger.json` | plans, your approvals in your words, results copied from files, objections, decisions |
 | `notebook.md` | one line for each event: who, what, which file |
 | `lessons.md` | what Leon already knew and what this project taught |
-| `rounds/R1/` | plan, evaluation, design, premortem, objections, decision |
+| `rounds/R1/` | plan, evaluation, design, premortem, how it was run, objections, decision |
 
 `scripts/lab.py` manages the ledger. It refuses to start a run without a recorded approval, to accept a
 result with another metric, split, sample or set of seeds than the plan's, to open the test set twice, or to

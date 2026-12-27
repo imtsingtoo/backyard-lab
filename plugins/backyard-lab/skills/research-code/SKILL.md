@@ -17,7 +17,8 @@ The repository's own conventions win over this file where they differ.
     .lab/               plans, ledger, notebook
 
 Install the package with `pip install -e .`. Never change `sys.path`: two files with the same name
-then decide by luck which one is used.
+then decide by luck which one is used. Install it once in every worktree, each with its own environment: a
+shared one loads the code of whichever worktree was installed last.
 
 ## Modular, but not too early
 
@@ -65,8 +66,24 @@ notice, can the next person change it. Taste comes last and is optional.
 
 ## Commits
 
-The author is the agent who did the work, with the owner's email, and the subject starts with its name:
+The author is the agent who did the work, and the subject starts with its name, so that the history shows who
+did what. The email is the owner's, so that GitHub counts it as theirs:
 
-    git commit --author="Agent Ferb (Engineer) <$(git config user.email)>" -m "Ferb: Split by baker"
+    git commit --author="Agent Ferb (Engineer) <$EMAIL>" -m "Ferb: Split by baker"
+
+| Agent | Author |
+| --- | --- |
+| Isabella | Agent Isabella (Lab manager) |
+| Baljeet | Agent Baljeet (Statistician) |
+| Ferb | Agent Ferb (Engineer) |
+| Phineas | Agent Phineas (Experimenter) |
+| Candace | Agent Candace (Skeptic) |
+| Leon | Agent Leon (Librarian) |
+
+- `$EMAIL` is the address in `.lab/brief.md`. Ask the PI once which one to use, because the one that git is set to
+  may belong to a workplace or university. Never change git's settings.
+- What the PI wrote is committed by the PI, under their own name. Never put an agent's name on it, or theirs on an
+  agent's work.
+- Each agent commits its own work, only in the round's worktree, before the next agent builds on it.
 
 One agent's work for each commit. No co-author or "generated with" lines. Merge without squashing.

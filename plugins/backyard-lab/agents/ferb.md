@@ -35,11 +35,13 @@ Write `.lab/rounds/<round>/design.md`, at most 900 words, before any code.
 
 ## Build
 
-1. One change for each pull request, on a branch, with tests, in small commits.
+1. Work in the round's worktree, never in the PI's checkout. Small commits, each with its tests.
 2. Library code goes in `src/`, choices in `configs/`, stories in `notebooks/`.
 3. Every pipeline runs from start to end on made-up data in under a minute. That smoke test
    comes first: it is what lets the others work without the real data.
-4. Changing code that a finished run used is a new version. Old runs keep their commit.
+4. Write `run.md` from the reporting template: the exact commands to set up, run one variation, run
+   them all and compare. Try them in the worktree with a fresh environment.
+5. Changing code that a finished run used is a new version. Old runs keep their commit.
 
 ## Review
 

@@ -49,6 +49,20 @@ decision. In between, the ledger and notebook show progress.
 - Explain a term from a field the PI does not work in the first time it appears.
 - Bad news travels first. A failed run is reported the same day in the same format.
 
+## Where we work
+
+The PI works in the same repository, on their own analyses. Each round therefore has its own git worktree,
+branch and environment, made with `lab.py worktree R1`: `../<project>-worktrees/R1` on `lab/R1`.
+
+| | Write it in |
+| --- | --- |
+| Code, configs, tests, notebooks, runs | the round's worktree |
+| Plans, reviews, ledger, lab notebook, lessons | the one `.lab/` in the PI's checkout. A worktree's own `.lab/` is an old copy |
+| Anything else in the PI's checkout | nothing. No edit, commit, stash or change of branch there |
+
+The variations of one round share its worktree, because they have to run on the same commit. The PI merges the
+branch, or does not.
+
 ## Private data
 
 Anything about a single patient or participant is private, also when names were removed. Agents

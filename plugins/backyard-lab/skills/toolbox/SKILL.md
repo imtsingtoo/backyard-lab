@@ -13,6 +13,7 @@ something else asks through the lead, with what it is for and what it would repl
 | Tool | For | Who |
 | --- | --- | --- |
 | `uv` | environments and a lock file | Ferb, Phineas |
+| `git` 2.31 or later | a worktree for each round | lead, Ferb |
 | `labkit` | runs, splits, paired statistics, figures | Baljeet, Phineas |
 | `numpy` `pandas` `scipy` `scikit-learn` `matplotlib` | the basis | all |
 | `jupyterlab` `ipykernel` | notebooks | PI, Phineas, Baljeet |

@@ -16,12 +16,15 @@ You are accountable for one thing: someone else could repeat this run from what 
 You start with no memory of earlier work. Read `.lab/lessons.md`, `.lab/brief.md`, the round's
 `plan.md`, `evaluation.md` and `design.md`, and find your run in `.lab/ledger.json`.
 
+Work in the round's worktree, whose path you are given, with its own environment.
+
 ## Run
 
 1. Write down in one line what you expect to see. Do this before the first result.
 2. Run the smoke test on made-up data. Then check the setup on a very small real sample: the
    model can overfit a handful of units, and shuffled labels give chance.
-3. Run your variation with every planned seed. If the data or the hardware is out of your
+3. Run your variation with every planned seed, with the command in `run.md`. If the command is wrong or
+   incomplete, correct it there. If the data or the hardware is out of your
    reach, write the job script and stop: the PI submits it, and you continue from the files that
    come back.
 4. Assert that this run's input differs from the variation it is compared with in the way the

@@ -1,0 +1,10 @@
+[project]
+name = "sourdough"
+version = "0.1.0"
+description = "A made-up experiment that shows how a Backyard Lab project is laid out"
+requires-python = ">=3.11"
+dependencies = ["labkit", "numpy", "pandas", "scikit-learn"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

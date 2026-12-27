@@ -1,0 +1,17 @@
+{
+  "data": "data/starters.csv",
+  "split": "splits/cv5-starter-v1.csv",
+  "features": [
+    "protein",
+    "hydration",
+    "temperature"
+  ],
+  "shuffle": null,
+  "trees": 100,
+  "leaf": 10,
+  "seeds": [
+    1,
+    2,
+    3
+  ]
+}

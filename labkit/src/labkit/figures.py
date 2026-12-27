@@ -69,7 +69,7 @@ def gains(differences: Sequence[Difference], smallest_effect: float, title: str,
     )
     axes.set_yticks(range(len(differences)), [each.name for each in differences])
     axes.set_ylim(len(differences) - 0.5, -0.6)
-    axes.set_xlabel(f"Gain in {metric} over the baseline (dot: estimate, line: 95% interval)")
+    axes.set_xlabel(f"Gain in {metric} (dot: estimate, line: 95% interval)")
     axes.grid(axis="x")
     axes.set_title(title)
     return axes

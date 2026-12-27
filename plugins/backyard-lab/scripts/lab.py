@@ -5,11 +5,16 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
+import time
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
-LEDGER = Path(".lab/ledger.json")
+from places import checkouts, git, in_main_checkout, lab_home
+
+LEDGER = ".lab/ledger.json"
 PLAN_FIELDS = (
     "question",
     "metric",
@@ -192,6 +197,8 @@ def require_match(round_, run_id, metrics, split):
     for field in ("value", "n_units", "units_sha256", "split_sha256", "commit", "config_sha256"):
         if metrics.get(field) is None:
             raise LedgerError(f"the metrics file lacks {field}")
+    if metrics["commit"].endswith("-dirty"):
+        raise LedgerError(f"{run_id} ran on code that was not committed, so nobody can repeat it")
 
 
 def require_same_units(round_, run_id, metrics):
@@ -273,6 +280,75 @@ def describe(round_):
     return "\n".join(lines)
 
 
+def worktree_of(round_id, folder):
+    """The round's worktree, beside the PI's checkout and not in it, and the same subfolder there."""
+    main, _ = checkouts(folder)
+    if not main:
+        raise LedgerError("worktrees need a git repository with at least one commit")
+    tree = main.parent / f"{main.name}-worktrees" / round_id
+    return main, tree, tree / in_main_checkout(folder).relative_to(main)
+
+
+def open_worktree(ledger, round_id, folder):
+    require_status(ledger, round_id, "approved")
+    main, tree, project = worktree_of(round_id, folder)
+    if tree.exists():
+        return str(project)
+    branch = f"lab/{round_id}"
+    known = git(main, "rev-parse", "--verify", f"refs/heads/{branch}")
+    added = git(main, "worktree", "add", str(tree), *([branch] if known else ["-b", branch]))
+    if added is None:
+        raise LedgerError(f"git could not add {tree}")
+    if git(main, "status", "--porcelain", "--untracked-files=no"):
+        print("note: your checkout has uncommitted changes. They are not in the worktree", file=sys.stderr)
+    return str(project)
+
+
+def close_worktree(ledger, round_id, folder):
+    """Keep the runs, then remove the worktree. The branch stays, for the PI to merge or not."""
+    require_status(ledger, round_id, "decided")
+    main, tree, project = worktree_of(round_id, folder)
+    if not tree.exists():
+        raise LedgerError(f"{round_id} has no worktree")
+    unsaved = git(tree, "status", "--porcelain")
+    if unsaved:
+        raise LedgerError(f"{tree} has work that is not committed:\n{unsaved}")
+    home = main / project.relative_to(tree)
+    ignored = [
+        each
+        for each in sorted((project / "runs").glob(f"{round_id}.*"))
+        if git(tree, "check-ignore", str(each)) is not None
+    ]
+    taken = [each.name for each in ignored if (home / "runs" / each.name).exists()]
+    if taken:
+        raise LedgerError(f"runs/ in your checkout already has {', '.join(taken)}")
+    (home / "runs").mkdir(exist_ok=True)
+    for each in ignored:
+        shutil.move(each, home / "runs" / each.name)
+    if git(main, "worktree", "remove", str(tree)) is None:
+        raise LedgerError(f"the runs are saved, but git could not remove {tree}")
+    return f"{len(ignored)} runs moved to {home / 'runs'}. To take the code: git merge lab/{round_id}"
+
+
+@contextmanager
+def only_one_writer(path, patience=10):
+    """Two rounds may run at once, and both write to one ledger."""
+    lock = path.with_suffix(".lock")
+    deadline = time.monotonic() + patience
+    while True:
+        try:
+            lock.touch(exist_ok=False)
+            break
+        except FileExistsError:
+            if time.monotonic() > deadline:
+                raise LedgerError(f"someone else is writing. If not, delete {lock}") from None
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        lock.unlink()
+
+
 def load(path):
     if not path.exists():
         raise LedgerError(f"{path} not found; run init in the project's root folder")
@@ -293,7 +369,8 @@ def parse_arguments(arguments):
         commands.add_parser(name)
     commands.add_parser("init").add_argument("project")
     commands.add_parser("propose").add_argument("plan")
-    commands.add_parser("start").add_argument("id")
+    for name in ("start", "worktree", "close"):
+        commands.add_parser(name).add_argument("id")
 
     def command(name, *options):
         added = commands.add_parser(name)
@@ -354,7 +431,7 @@ def change(ledger, options):
     return describe(round_of(ledger, options.id))
 
 
-def run(options, path=LEDGER):
+def run(options, path):
     if options.command == "init":
         if path.exists():
             raise LedgerError(f"{path} already exists")
@@ -368,14 +445,21 @@ def run(options, path=LEDGER):
         if found:
             raise LedgerError("\n".join(found))
         return "ledger is consistent"
-    message = change(ledger, options)
-    save(ledger, path)
+    if options.command == "worktree":
+        return open_worktree(ledger, options.id, Path.cwd())
+    if options.command == "close":
+        return close_worktree(ledger, options.id, Path.cwd())
+    with only_one_writer(path):
+        ledger = load(path)
+        message = change(ledger, options)
+        save(ledger, path)
     return message
 
 
 def main():
     try:
-        print(run(parse_arguments(sys.argv[1:])))
+        folder = lab_home(Path.cwd()) or in_main_checkout(Path.cwd())
+        print(run(parse_arguments(sys.argv[1:]), folder / LEDGER))
     except LedgerError as error:
         sys.exit(f"lab: {error}")
 

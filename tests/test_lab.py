@@ -1,5 +1,6 @@
 import copy
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -135,6 +136,7 @@ class LedgerTest(unittest.TestCase):
             {"by_seed": {"0": 0.9}},
             {"run": "R1.V1"},
             {"commit": None},
+            {"commit": "abc-dirty"},
         )
         for change in wrong:
             with self.subTest(change):
@@ -217,6 +219,85 @@ class CommandTest(unittest.TestCase):
             self.assertEqual(lab_command("check"), "ledger is consistent")
             with self.assertRaises(lab.LedgerError):
                 lab_command("init", "again")
+
+
+class WorktreeTest(unittest.TestCase):
+    """The PI keeps working in the main checkout while a round runs in a worktree."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.main = Path(folder.name).resolve() / "bakery"
+        self.main.mkdir()
+        (self.main / ".gitignore").write_text("runs/\n")
+        (self.main / "model.py").write_text("old = True\n")
+        (self.main / "plan.json").write_text(json.dumps(PLAN))
+        self.git("init", "-q", "-b", "main")
+        self.lab("init", "demo")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Start")
+        self.lab("propose", "plan.json")
+        self.lab("approve", "R1", "--quote", "go")
+
+    def git(self, *arguments, folder=None):
+        identity = ["-c", "user.name=Baker", "-c", "user.email=baker@example.com"]
+        command = ["git", *identity, *arguments]
+        return subprocess.run(command, cwd=folder or self.main, check=True, capture_output=True, text=True)
+
+    def lab(self, *arguments, folder=None, fails=False):
+        done = subprocess.run(
+            [sys.executable, lab.__file__, *arguments],
+            cwd=folder or self.main,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(done.returncode != 0, fails, done.stderr)
+        return done.stderr if fails else done.stdout.strip()
+
+    def run_all(self, tree):
+        for run_id in ("R1.V0", "R1.V1"):
+            run = tree / "runs" / run_id
+            run.mkdir(parents=True)
+            (run / "metrics.json").write_text(json.dumps(metrics(run_id)))
+            self.lab("start", run_id, folder=tree)
+            self.lab("record", run_id, "--metrics", f"runs/{run_id}/metrics.json", folder=tree)
+
+    def test_a_worktree_shares_the_ledger_and_leaves_the_checkout_alone(self):
+        (self.main / "model.py").write_text("the PI is editing this\n")
+        tree = Path(self.lab("worktree", "R1"))
+        self.assertEqual(tree, self.main.parent / "bakery-worktrees/R1")
+        self.assertEqual((tree / "model.py").read_text(), "old = True\n")
+        self.run_all(tree)
+        self.assertIn("R1.V1 done", self.lab("status"))
+        self.assertEqual((self.main / "model.py").read_text(), "the PI is editing this\n")
+        self.assertFalse((self.main / "runs").exists())
+        self.assertEqual(self.lab("worktree", "R1", folder=tree), str(tree))
+
+    def test_closing_keeps_the_runs_and_the_branch(self):
+        tree = Path(self.lab("worktree", "R1"))
+        self.run_all(tree)
+        self.assertIn("expected decided", self.lab("close", "R1", fails=True))
+        self.lab("decide", "R1", "keep", "--quote", "keep it")
+        (tree / "notes.md").write_text("not committed")
+        self.assertIn("not committed", self.lab("close", "R1", fails=True))
+        self.git("add", ".", folder=tree)
+        self.git("commit", "-qm", "Notes", folder=tree)
+        self.lab("close", "R1")
+        self.assertFalse(tree.exists())
+        self.assertTrue((self.main / "runs/R1.V1/metrics.json").exists())
+        self.assertIn("lab/R1", self.git("branch").stdout)
+
+    def test_closing_never_overwrites_a_run(self):
+        tree = Path(self.lab("worktree", "R1"))
+        self.run_all(tree)
+        self.lab("decide", "R1", "keep", "--quote", "keep it")
+        (self.main / "runs/R1.V0").mkdir(parents=True)
+        self.assertIn("already has R1.V0", self.lab("close", "R1", fails=True))
+        self.assertTrue((tree / "runs/R1.V0/metrics.json").exists())
+
+    def test_no_worktree_before_approval(self):
+        self.lab("propose", "plan.json")
+        self.assertIn("proposed", self.lab("worktree", "R2", fails=True))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,139 @@
+{
+  "project": "sourdough",
+  "rounds": [
+    {
+      "id": "R1",
+      "plan": {
+        "question": "Does kitchen temperature help predict which starters double, beyond protein and hydration?",
+        "metric": "auroc",
+        "better": "higher",
+        "unit": "starter",
+        "split": "cv5-starter-v1",
+        "smallest_effect": 0.08,
+        "decision_rule": "In this order. Void if a split or input check fails. Kill if the upper limit of V1-V0 or V1-V2 is below 0.08. Keep if both lower limits are above 0 and both gains are positive in every seed. Otherwise cannot tell.",
+        "seeds": [
+          1,
+          2,
+          3
+        ],
+        "budget": "3 runs, under a minute on a laptop",
+        "open_questions": [],
+        "variations": [
+          {
+            "name": "protein and hydration",
+            "change": "none, this is the baseline",
+            "hypothesis": "Better than chance. Wrong if the interval includes 0.5.",
+            "config": "configs/R1.V0.json"
+          },
+          {
+            "name": "+ temperature",
+            "compared_with": "V0",
+            "change": "the kitchen temperature is added",
+            "hypothesis": "Warm starters rise faster. Wrong if it is no better than V0 or V2.",
+            "config": "configs/R1.V1.json"
+          },
+          {
+            "name": "+ shuffled temperature",
+            "compared_with": "V1",
+            "change": "each starter gets another starter's temperature",
+            "hypothesis": "No better than V0. Wrong if it matches V1: then one more column helps, not temperature.",
+            "config": "configs/R1.V2.json"
+          }
+        ]
+      },
+      "status": "decided",
+      "approval": {
+        "quote": "Go, it costs nothing",
+        "on": "2026-12-27",
+        "plan": "df5ced7d8d7d21229db479b06b2dd68bb8094b659b9541128839b8584ec67981"
+      },
+      "runs": [
+        {
+          "id": "R1.V0",
+          "status": "done",
+          "result": {
+            "run": "R1.V0",
+            "split": "cv5-starter-v1",
+            "metric": "auroc",
+            "unit": "starter",
+            "value": 0.5879652228040975,
+            "by_seed": {
+              "1": 0.5838355864084765,
+              "2": 0.5853781512605042,
+              "3": 0.5946819307433118
+            },
+            "n_units": 400,
+            "units_sha256": "2cc6b0c2df27aa6d105660522b6445d215b520ebc63ac32c1ad38bf5f6a6f244",
+            "split_sha256": "ac0e26e19a21f3e5d91552c35dd9fe5eeaa73e11fa54a6eb992586ee6e5c45d2",
+            "commit": "71aa5ca3b4e1",
+            "config_sha256": "36db6461f269ea96249c7cb790616d60ab9ddacd1d792be967761280848220e9",
+            "source": "runs/R1.V0/metrics.json"
+          },
+          "reason": null
+        },
+        {
+          "id": "R1.V1",
+          "status": "done",
+          "result": {
+            "run": "R1.V1",
+            "split": "cv5-starter-v1",
+            "metric": "auroc",
+            "unit": "starter",
+            "value": 0.7027532984208177,
+            "by_seed": {
+              "1": 0.6988922177566679,
+              "2": 0.7014310071854829,
+              "3": 0.7079366703203019
+            },
+            "n_units": 400,
+            "units_sha256": "2cc6b0c2df27aa6d105660522b6445d215b520ebc63ac32c1ad38bf5f6a6f244",
+            "split_sha256": "ac0e26e19a21f3e5d91552c35dd9fe5eeaa73e11fa54a6eb992586ee6e5c45d2",
+            "commit": "71aa5ca3b4e1",
+            "config_sha256": "ef865dba701b62c2d44863e9eb11af43574a28b38613cfbe392ffc1314aed2cb",
+            "source": "runs/R1.V1/metrics.json"
+          },
+          "reason": null
+        },
+        {
+          "id": "R1.V2",
+          "status": "done",
+          "result": {
+            "run": "R1.V2",
+            "split": "cv5-starter-v1",
+            "metric": "auroc",
+            "unit": "starter",
+            "value": 0.5992362819523945,
+            "by_seed": {
+              "1": 0.5962011123289896,
+              "2": 0.583724678277108,
+              "3": 0.6177830552510859
+            },
+            "n_units": 400,
+            "units_sha256": "2cc6b0c2df27aa6d105660522b6445d215b520ebc63ac32c1ad38bf5f6a6f244",
+            "split_sha256": "ac0e26e19a21f3e5d91552c35dd9fe5eeaa73e11fa54a6eb992586ee6e5c45d2",
+            "commit": "71aa5ca3b4e1",
+            "config_sha256": "9c18fdf56ff8db6ad63821c2dace85bf6d809fe694e8f012ebeb4e8af01e566a",
+            "source": "runs/R1.V2/metrics.json"
+          },
+          "reason": null
+        }
+      ],
+      "objections": [
+        {
+          "id": "R1.O1",
+          "severity": "weakens",
+          "text": "Half of the gain comes from very cool and very warm kitchens",
+          "answer": "Agreed and put on the decision page: .lab/rounds/R1/checks/middle_kitchens.py"
+        }
+      ],
+      "unlock": null,
+      "test_result": null,
+      "decision": {
+        "choice": "keep",
+        "quote": "Keep it, and start with the two warmest shelves",
+        "on": "2026-12-27",
+        "over": []
+      }
+    }
+  ]
+}

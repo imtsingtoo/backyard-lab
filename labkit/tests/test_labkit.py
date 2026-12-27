@@ -1,4 +1,5 @@
 import json
+import subprocess
 
 import matplotlib
 import numpy as np
@@ -87,6 +88,13 @@ def test_a_saved_run_holds_totals_only(tmp_path):
     assert (metrics["split"], metrics["n_units"]) == ("validation", 200)
     assert "score" not in json.dumps(written)
     assert len(runs.load_predictions(tmp_path)) == 400
+
+
+def test_code_from_another_checkout_is_refused(tmp_path, monkeypatch):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(RuntimeError, match="Install it here first"):
+        runs.current_commit(runs)
 
 
 def test_figures_draw_every_row():

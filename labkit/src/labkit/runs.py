@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
+from types import ModuleType
 
 import pandas as pd
 
@@ -17,15 +18,21 @@ def digest(content) -> str:
     return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
-def current_commit() -> str:
-    """The commit the code is at, marked when files were changed since."""
-    described = subprocess.run(
-        ["git", "describe", "--always", "--dirty", "--abbrev=12", "--exclude=*"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return described.stdout.strip()
+def _git(*arguments: str) -> str:
+    return subprocess.run(["git", *arguments], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def current_commit(package: ModuleType) -> str:
+    """The commit that the package's code is at, marked when files were changed since.
+
+    An environment shared by two worktrees imports the code of one of them in both. The run
+    would then record this worktree's commit for the other one's code, so that is refused.
+    """
+    worktree = Path(_git("rev-parse", "--show-toplevel")).resolve()
+    code = Path(package.__file__).resolve().parent
+    if not code.is_relative_to(worktree):
+        raise RuntimeError(f"{package.__name__} is from {code}, not {worktree}. Install it here first")
+    return _git("describe", "--always", "--dirty", "--abbrev=12", "--exclude=*")
 
 
 def save_run(

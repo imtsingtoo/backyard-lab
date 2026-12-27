@@ -1,0 +1,12 @@
+{
+  "name": "tsing-labs",
+  "description": "Research teams of agents, led by a person",
+  "owner": { "name": "tsing" },
+  "plugins": [
+    {
+      "name": "backyard-lab",
+      "source": "./plugins/backyard-lab",
+      "description": "Isabella, Phineas, Ferb, Baljeet, Candace and Leon plan, run and attack experiments while you stay the PI"
+    }
+  ]
+}

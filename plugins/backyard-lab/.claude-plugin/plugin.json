@@ -1,0 +1,14 @@
+{
+  "name": "backyard-lab",
+  "version": "0.1.0",
+  "description": "Isabella, Phineas, Ferb, Baljeet, Candace and Leon plan, run and attack experiments while you stay the PI",
+  "author": { "name": "tsing" },
+  "userConfig": {
+    "leon_vault": {
+      "type": "directory",
+      "title": "Leon vault",
+      "description": "The notes folder that contains Leon's _brain folder. Leave empty to work without a knowledge base.",
+      "default": ""
+    }
+  }
+}
